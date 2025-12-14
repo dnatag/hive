@@ -2,7 +2,7 @@
 set -e
 
 # ==========================================
-# ⚡ CATALYST INSTALLER v2.0
+# ⚡ CATALYST INSTALLER v0.0.1
 # The Pragmatic Protocol for AI Code Generation
 # ==========================================
 
@@ -106,6 +106,10 @@ cat << 'WORKFLOW_EOF' > .catalyst/governance/workflow.md
     3.  **Plan:** Update `plan.md` with this roadmap.
     4.  **Await:** Ask the user to confirm starting Task #1.
 WORKFLOW_EOF
+
+cat << 'MANIFESTO_EOF' > .catalyst/governance/manifesto.md
+# Placeholder for manifesto.md
+MANIFESTO_EOF
 
 # ==========================================
 # AMAZON Q PROMPTS
