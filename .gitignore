@@ -1,0 +1,7 @@
+# Jetbrains IDEA
+.idea/
+
+# Amazon Q
+.amazonq/cli-todo-lists/
+
+.catalyst
