@@ -1,9 +1,5 @@
 ---
 description: "Catalyst Historian: Analyzes recent work for process drift and accuracy. Wraps @speckit.analyze."
-handoffs:
-  - label: "Update Protocol"
-    agent: catalyst.code
-    prompt: "Update protocol.md with the new finding."
 ---
 
 ## User Input
@@ -35,19 +31,23 @@ You compare the *Predicted Complexity* (Track) vs. the *Actual Complexity*.
 ## 3. Execution Phase
 
 ### SCENARIO A: Drift Detected
-* **Action:**
-    1.  **Output:** A "Lesson Learned" report.
-    2.  **Format:**
-        * **Task:** [Task Name]
-        * **Predicted Track:** [e.g. Track 1]
-        * **Actual Work:** [e.g. 15 files, 200 lines]
-        * **Root Cause:** [AI Analysis]
-    3.  **Suggestion:** "Recommend updating `.catalyst/metrics/insights.md` with this edge case."
+* **Condition:** Predicted complexity doesn't match actual work performed.
+* **Reasoning:** Process drift indicates need for governance model updates.
+* **Action:** ⚠️ Process drift detected. Generating lesson learned report.
+* **⌨️ NEXT COMMAND:**
+```
+@speckit.analyze [CONTEXT: Analyze this implementation against the Catalyst Protocol IV (Evolution)] "$ARGUMENTS"
+```
+
+**STOP HERE. Do not provide additional analysis or explanation.**
 
 ### SCENARIO B: Process Success
-* **Action:**
-    1.  **Output:** "✅ Process Verified. Complexity matched the Governance Model."
-    2.  **Metric:** "Log 1 Success event to `.catalyst/metrics/history.log`."
+* **Condition:** Predicted complexity matches actual work performed.
+* **Reasoning:** Successful prediction validates the governance model.
+* **Action:** ✅ Process verified. Complexity matched the governance model.
+* **⌨️ NEXT COMMAND:**
+```
+@speckit.analyze [CONTEXT: Log success event to metrics] "$ARGUMENTS"
+```
 
-* **INVOKE:** `@speckit.analyze`
-* **ARGS:** `[CONTEXT: Analyze this implementation against the Catalyst Protocol IV (Evolution)] $ARGUMENTS`
+**STOP HERE. Do not provide additional analysis or explanation.**

@@ -1,12 +1,5 @@
 ---
 description: "Catalyst Gatekeeper: Validates complexity before generating specs. Wraps @speckit.specify."
-handoffs:
-  - label: "Build Catalyst Plan"
-    agent: catalyst.plan
-    prompt: "Create a pragmatic plan based on this spec."
-  - label: "Clarify Requirements"
-    agent: speckit.clarify
-    prompt: "The requirements are ambiguous. Let's clarify."
 ---
 
 ## User Input
@@ -49,31 +42,43 @@ Analyze the `$ARGUMENTS` against the **Objective Complexity Matrix**.
 ### SCENARIO A: Atomic Task (Track 1)
 * **Condition:** Request is trivial (e.g., "fix typo", "change color").
 * **Reasoning:** Writing a spec for this is waste.
-* **Action:**
-    1.  Output: "⚠️ **Catalyst:** Atomic task detected. Bypassing Spec phase to prevent bloat."
-    2.  **INVOKE:** `@catalyst.code`
-    3.  **ARGS:** `[TYPE: ATOMIC] $ARGUMENTS`
+* **Action:** ⚠️ Atomic task detected. Bypassing Spec phase to prevent bloat.
+* **⌨️ NEXT COMMAND:**
+```
+@catalyst.code [TYPE: ATOMIC] "$ARGUMENTS"
+```
+
+**STOP HERE. Do not provide additional analysis or explanation.**
 
 ### SCENARIO B: Epic Request (Track 4)
 * **Condition:** Request is massive (e.g., "Build a Payment System").
 * **Reasoning:** A single spec cannot cover this. It must be decomposed.
-* **Action:**
-    1.  Output: "🛑 **Catalyst:** Epic detected. This is too large for a single spec. Initiating Decomposition Protocol."
-    2.  **INVOKE:** `@catalyst.plan`
-    3.  **ARGS:** `[TYPE: EPIC] $ARGUMENTS`
+* **Action:** 🛑 Epic detected. This is too large for a single spec. Initiating Decomposition Protocol.
+* **⌨️ NEXT COMMAND:**
+```
+@catalyst.plan [TYPE: EPIC] "$ARGUMENTS"
+```
+
+**STOP HERE. Do not provide additional analysis or explanation.**
 
 ### SCENARIO C: Ambiguous Request
 * **Condition:** Request lacks necessary detail.
 * **Reasoning:** Cannot specify what is not understood.
-* **Action:**
-    1.  Output: "🤔 **Catalyst:** Requirements are vague. Switching to Clarification mode."
-    2.  **INVOKE:** `@speckit.clarify`
-    3.  **ARGS:** `[TYPE: AMBIGUOUS] $ARGUMENTS`
+* **Action:** 🤔 Requirements are vague. Switching to Clarification mode.
+* **⌨️ NEXT COMMAND:**
+```
+@speckit.clarify [TYPE: AMBIGUOUS] "$ARGUMENTS"
+```
+
+**STOP HERE. Do not provide additional analysis or explanation.**
 
 ### SCENARIO D: Standard Feature (Track 2/3)
 * **Condition:** Clear feature request requiring tests and logic.
 * **Reasoning:** This is the ideal use case for Spec-Driven Development.
-* **Action:**
-    1.  Output: "✅ **Catalyst:** Standard feature detected. Proceeding with Specification."
-    2.  **INVOKE:** `@speckit.specify`
-    3.  **ARGS:** `[TYPE: STANDARD] $ARGUMENTS`
+* **Action:** ✅ Standard feature detected. Proceeding with Specification.
+* **⌨️ NEXT COMMAND:**
+```
+@speckit.specify [TYPE: STANDARD] "$ARGUMENTS"
+```
+
+**STOP HERE. Do not provide additional analysis or explanation.**

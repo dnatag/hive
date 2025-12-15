@@ -1,9 +1,5 @@
 ---
 description: "Catalyst Manager: Converts plans into atomic TDD tasks. Wraps @speckit.tasks."
-handoffs:
-  - label: "Implement Tasks"
-    agent: catalyst.code
-    prompt: "Implement the first task using TDD."
 ---
 
 ## User Input
@@ -30,7 +26,14 @@ Ensure that every proposed task meets the **TDD Criteria**:
 ---
 
 ## 3. Execution Phase
-Invoke the underlying task generator, but inject the **Granularity Constraint**.
 
-* **INVOKE:** `@speckit.tasks`
-* **ARGS:** `[CONSTRAINT: Break down into atomic, TDD-verified steps. No task should take >100 lines of code.] $ARGUMENTS`
+### SCENARIO A: Plan to Tasks Conversion
+* **Condition:** Technical plan exists and needs to be broken into atomic tasks.
+* **Reasoning:** Every task must be atomic, testable, and independent for TDD workflow.
+* **Action:** 📋 Plan detected. Converting to granular TDD tasks.
+* **⌨️ NEXT COMMAND:**
+```
+@speckit.tasks [CONSTRAINT: Break down into atomic, TDD-verified steps. No task should take >100 lines of code.] "$ARGUMENTS"
+```
+
+**STOP HERE. Do not provide additional analysis or explanation.**

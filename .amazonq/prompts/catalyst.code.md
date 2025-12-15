@@ -1,9 +1,5 @@
 ---
 description: "Catalyst QA: Enforces Tiered Testing Strategies based on complexity. Wraps @speckit.implement."
-handoffs:
-  - label: "Verify Implementation"
-    agent: speckit.checklist
-    prompt: "Verify the implementation matches the spec."
 ---
 
 ## User Input
@@ -41,26 +37,35 @@ Read `.catalyst/governance/protocol.md`.
 
 ## 3. Execution Phase
 
-### MODE A: Atomic Fix (Track 1)
-* **Action:**
-    1.  **INVOKE:** `@speckit.implement`
-    2.  **INSTRUCTION:** "Direct Edit. Verify via Linter/Compiler. No new tests unless logic changed."
-    3.  **ARGS:** `[TYPE: ATOMIC] $ARGUMENTS`
+### SCENARIO A: Atomic Fix (Track 1)
+* **Condition:** Simple fix requiring minimal changes (e.g., typo, style adjustment).
+* **Reasoning:** Direct edit with compiler verification is sufficient.
+* **Action:** ⚡ Atomic fix detected. Direct edit with linter/compiler verification.
+* **⌨️ NEXT COMMAND:**
+```
+@speckit.implement [TYPE: ATOMIC] "$ARGUMENTS"
+```
 
-### MODE B: Standard Feature (Track 2)
-* **Action:**
-    1.  **INVOKE:** `@speckit.implement`
-    2.  **INSTRUCTION:** "DOUBLE-SHOT GENERATION:
-        1.  **The Test:** Generate a [Unit/Integration] test based on Analysis.
-        2.  **The Code:** Generate concrete implementation.
-        3.  **Constraint:** Do NOT create interfaces (Rule of Three)."
-    3.  **ARGS:** `[TYPE: STANDARD] $ARGUMENTS`
+**STOP HERE. Do not provide additional analysis or explanation.**
 
-### MODE C: Robust/Complex (Track 3)
-* **Action:**
-    1.  **INVOKE:** `@speckit.implement`
-    2.  **INSTRUCTION:** "ROBUST GENERATION:
-        1.  **Strategy:** Create Contract Tests or Property Tests first.
-        2.  **Implementation:** Defensive coding with explicit error handling.
-        3.  **Validation:** Ensure tests cover edge cases."
-    3.  **ARGS:** `[TYPE: ROBUST] $ARGUMENTS`
+### SCENARIO B: Standard Feature (Track 2)
+* **Condition:** Standard feature requiring tests and implementation.
+* **Reasoning:** Test-first approach ensures quality without over-engineering.
+* **Action:** 🔧 Standard feature detected. Generating test-first implementation.
+* **⌨️ NEXT COMMAND:**
+```
+@speckit.implement [TYPE: STANDARD] "$ARGUMENTS"
+```
+
+**STOP HERE. Do not provide additional analysis or explanation.**
+
+### SCENARIO C: Robust/Complex (Track 3)
+* **Condition:** Complex feature touching critical systems or requiring defensive coding.
+* **Reasoning:** Contract tests and error handling are essential for robustness.
+* **Action:** 🔒 Robust feature detected. Creating comprehensive test strategy.
+* **⌨️ NEXT COMMAND:**
+```
+@speckit.implement [TYPE: ROBUST] "$ARGUMENTS"
+```
+
+**STOP HERE. Do not provide additional analysis or explanation.**
