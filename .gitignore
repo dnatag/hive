@@ -3,3 +3,7 @@
 
 # Amazon Q
 .amazonq/cli-todo-lists/
+
+# Added by cargo
+/target
+tarpaulin-report.html
