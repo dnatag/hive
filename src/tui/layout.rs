@@ -1,26 +1,42 @@
 use ratatui::{
     layout::{Constraint, Direction, Layout},
-    widgets::{Block, Borders, Paragraph},
+    widgets::{Block, Borders, Paragraph, List, ListItem},
     Frame,
 };
+use crate::tui::AppState;
 
-pub fn draw(f: &mut Frame) {
+pub fn draw(f: &mut Frame, app_state: &AppState) {
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
             Constraint::Length(3),
-            Constraint::Min(0),
+            Constraint::Min(10),
             Constraint::Length(3),
         ])
         .split(f.area());
 
-    let title = Paragraph::new("Mission Control").block(Block::default().borders(Borders::ALL).title("Title"));
+    let title = Paragraph::new("The Hive - Mission Control")
+        .block(Block::default().borders(Borders::ALL).title("Title"));
     f.render_widget(title, chunks[0]);
 
-    let content = Paragraph::new("Waiting for input...").block(Block::default().borders(Borders::ALL).title("Content"));
-    f.render_widget(content, chunks[1]);
+    // Active missions panel
+    let active_items: Vec<ListItem> = if app_state.active_missions.is_empty() {
+        vec![ListItem::new("No active missions")]
+    } else {
+        app_state
+            .active_missions
+            .iter()
+            .map(|(id, status)| {
+                ListItem::new(format!("{} - {:?}", id, status))
+            })
+            .collect()
+    };
+    let active_list = List::new(active_items)
+        .block(Block::default().borders(Borders::ALL).title("Active Missions"));
+    f.render_widget(active_list, chunks[1]);
 
-    let footer = Paragraph::new("Press 'q' to quit").block(Block::default().borders(Borders::ALL).title("Status"));
+    let footer = Paragraph::new(format!("{} | Press 'q' to quit | Press 'a' to add mission", app_state.summary()))
+        .block(Block::default().borders(Borders::ALL).title("Status"));
     f.render_widget(footer, chunks[2]);
 }
 
@@ -35,13 +51,13 @@ mod tests {
         // Test that the constraint definition matches expected values
         let constraints = [
             Constraint::Length(3),
-            Constraint::Min(0),
+            Constraint::Min(10),
             Constraint::Length(3),
         ];
 
         assert_eq!(constraints.len(), 3);
         assert!(matches!(constraints[0], Constraint::Length(3)));
-        assert!(matches!(constraints[1], Constraint::Min(0)));
+        assert!(matches!(constraints[1], Constraint::Min(10)));
         assert!(matches!(constraints[2], Constraint::Length(3)));
     }
 
@@ -60,7 +76,7 @@ mod tests {
             .direction(Direction::Vertical)
             .constraints([
                 Constraint::Length(3),
-                Constraint::Min(0),
+                Constraint::Min(10),
                 Constraint::Length(3),
             ]);
 

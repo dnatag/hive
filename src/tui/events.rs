@@ -2,11 +2,25 @@ use crossterm::event::{self, Event as CrosstermEvent, KeyEvent, KeyCode};
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
+/// Application-specific events that can be triggered by user input
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum AppEvent {
+    /// User pressed 'a' to add a new mission
+    AddMission,
+    /// User pressed 'r' to refresh/refresh display
+    Refresh,
+    /// User pressed 's' to show status
+    ShowStatus,
+    /// User pressed 'c' to cancel current selection
+    CancelMission,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Event {
     Key(KeyEvent),
     Resize(u16, u16),
     Tick,
+    App(AppEvent),
 }
 
 pub struct EventHandler {
@@ -27,7 +41,15 @@ impl EventHandler {
                 if event::poll(timeout).expect("failed to poll events") {
                     match event::read().expect("failed to read events") {
                         CrosstermEvent::Key(key) => {
-                            if sender.send(Event::Key(key)).is_err() {
+                            // Map mission control keys to AppEvents
+                            let event = match key.code {
+                                KeyCode::Char('a') => Event::App(AppEvent::AddMission),
+                                KeyCode::Char('r') => Event::App(AppEvent::Refresh),
+                                KeyCode::Char('s') => Event::App(AppEvent::ShowStatus),
+                                KeyCode::Char('c') => Event::App(AppEvent::CancelMission),
+                                _ => Event::Key(key),
+                            };
+                            if sender.send(event).is_err() {
                                 break;
                             }
                         }
@@ -190,5 +212,51 @@ mod tests {
     fn key_modifiers_ctrl() {
         let key = KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL);
         assert!(key.modifiers.contains(KeyModifiers::CONTROL));
+    }
+
+    // Test AppEvent enum variants
+    #[test]
+    fn app_event_add_mission_variant() {
+        let event = Event::App(AppEvent::AddMission);
+        assert!(matches!(event, Event::App(AppEvent::AddMission)));
+    }
+
+    #[test]
+    fn app_event_refresh_variant() {
+        let event = Event::App(AppEvent::Refresh);
+        assert!(matches!(event, Event::App(AppEvent::Refresh)));
+    }
+
+    #[test]
+    fn app_event_show_status_variant() {
+        let event = Event::App(AppEvent::ShowStatus);
+        assert!(matches!(event, Event::App(AppEvent::ShowStatus)));
+    }
+
+    #[test]
+    fn app_event_cancel_mission_variant() {
+        let event = Event::App(AppEvent::CancelMission);
+        assert!(matches!(event, Event::App(AppEvent::CancelMission)));
+    }
+
+    #[test]
+    fn app_event_debug_format() {
+        let event = Event::App(AppEvent::AddMission);
+        let debug_str = format!("{:?}", event);
+        assert!(debug_str.contains("AddMission"));
+    }
+
+    #[test]
+    fn app_event_equality() {
+        let event1 = Event::App(AppEvent::Refresh);
+        let event2 = Event::App(AppEvent::Refresh);
+        assert_eq!(event1, event2);
+    }
+
+    #[test]
+    fn app_event_inequality() {
+        let event1 = Event::App(AppEvent::AddMission);
+        let event2 = Event::App(AppEvent::Refresh);
+        assert_ne!(event1, event2);
     }
 }

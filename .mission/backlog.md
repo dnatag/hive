@@ -6,7 +6,7 @@
 - ✅ COMPLETED [2025-12-24]: Implement the GitOps module to manage creating, resetting, and cleaning up git worktrees for mission isolation (from Epic: Create Hive App)
 - ✅ COMPLETED [2025-12-24]: Create the TUI layout and event handling system using Ratatui to render status and capture user input (from Epic: Create Hive App)
 - ✅ COMPLETED [2025-12-29]: Implement the Worker actor logic to execute Mission Toolkit commands (plan, apply, complete) within worktrees (from Epic: Create Hive App)
-- [ ] Integrate the Supervisor with Workers and TUI to support queuing and monitoring of parallel missions (from Epic: Create Hive App)
+- ✅ COMPLETED [2025-12-29]: Integrate the Supervisor with Workers and TUI to support queuing and monitoring of parallel missions (from Epic: Create Hive App)
 
 ## REFACTORING OPPORTUNITIES  
 (Detected duplication patterns that need DRY missions)

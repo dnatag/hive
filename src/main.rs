@@ -6,10 +6,20 @@ mod worker;
 use anyhow::Result;
 use crossterm::event::KeyCode;
 use std::time::Duration;
-use tui::{events::{Event, EventHandler}, layout::draw};
+use supervisor::Supervisor;
+use tui::{events::{Event, EventHandler, AppEvent}, layout::draw, AppState};
+use worker::WorkerConfig;
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    // Initialize Supervisor with worker configuration
+    let config = WorkerConfig::default();
+    let max_concurrent = 3; // Maximum concurrent missions
+    let mut supervisor = Supervisor::new(config, max_concurrent);
+
+    // Create AppState for TUI
+    let mut app_state = AppState::new();
+
     // Initialize TUI
     let mut terminal = tui::init()?;
 
@@ -18,13 +28,33 @@ async fn main() -> Result<()> {
 
     // Main Run Loop
     loop {
-        terminal.draw(|f| draw(f))?;
+        // Draw TUI with current state
+        terminal.draw(|f| draw(f, &app_state))?;
+
+        // Check for supervisor events
+        if let Ok(event) = supervisor.event_rx.try_recv() {
+            app_state.handle_event(&event);
+        }
 
         match events.next().await {
             Some(Event::Key(key)) => {
                 if let KeyCode::Char('q') = key.code {
                     break;
                 }
+            }
+            Some(Event::App(AppEvent::AddMission)) => {
+                // TODO: Add mission - generate ID and queue it
+                let mission_id = format!("mission-{}", chrono::Utc::now().timestamp());
+                app_state.queue_mission(mission_id);
+            }
+            Some(Event::App(AppEvent::Refresh)) => {
+                // Force a redraw, state already updates on each tick
+            }
+            Some(Event::App(AppEvent::ShowStatus)) => {
+                // Status is always shown in footer
+            }
+            Some(Event::App(AppEvent::CancelMission)) => {
+                // TODO: Cancel selected mission
             }
             Some(_) => {}
             None => break,

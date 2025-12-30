@@ -7,17 +7,17 @@ use crate::worker::{Worker, WorkerConfig, WorkerEvent, MissionStatus, MissionId}
 /// The Supervisor manages mission queue and worker lifecycle
 pub struct Supervisor {
     /// Active workers indexed by mission ID
-    workers: HashMap<MissionId, Worker>,
+    pub workers: HashMap<MissionId, Worker>,
     /// Event receiver for worker events
-    event_rx: broadcast::Receiver<WorkerEvent>,
+    pub event_rx: broadcast::Receiver<WorkerEvent>,
     /// Sender to create new broadcast channels
-    _event_tx: broadcast::Sender<WorkerEvent>,
+    pub _event_tx: broadcast::Sender<WorkerEvent>,
     /// Configuration for all workers
-    config: Arc<WorkerConfig>,
+    pub config: Arc<WorkerConfig>,
     /// Maximum concurrent missions
-    max_concurrent: usize,
+    pub max_concurrent: usize,
     /// Currently running missions count
-    running_count: usize,
+    pub running_count: usize,
 }
 
 impl Supervisor {

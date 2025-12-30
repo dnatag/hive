@@ -6,6 +6,11 @@ use tokio::sync::mpsc;
 use tokio::sync::broadcast;
 use thiserror::Error;
 
+// Re-export GitOps types from git_ops module for backward compatibility
+pub use crate::git_ops::{
+    GitOps, GitOpsError, GitOpsResult, RealGitOps, WorktreeStatus,
+};
+
 pub type MissionId = String;
 pub type WorkerEventTx = broadcast::Sender<WorkerEvent>;
 pub type LogTx = mpsc::Sender<String>;
@@ -25,6 +30,14 @@ pub enum WorkerError {
     MissionStateNotFound,
     #[error("Supervisor channel closed")]
     SupervisorChannelClosed,
+    #[error("GitOps error: {0}")]
+    GitOpsError(String),
+}
+
+impl From<super::git_ops::GitOpsError> for WorkerError {
+    fn from(err: super::git_ops::GitOpsError) -> Self {
+        WorkerError::GitOpsError(err.to_string())
+    }
 }
 
 /// Events sent from Worker to Supervisor
@@ -116,74 +129,6 @@ impl CommandOutput {
     }
 }
 
-/// Git operations for worktree management
-#[async_trait::async_trait]
-pub trait GitOps: Send + Sync {
-    async fn create_worktree(&self, mission_id: &str, base_path: &Path) -> Result<PathBuf, WorkerError>;
-    async fn remove_worktree(&self, path: &Path) -> Result<(), WorkerError>;
-    async fn reset_mission_state(&self, worktree_path: &Path) -> Result<(), WorkerError>;
-}
-
-/// Real Git operations
-#[derive(Debug)]
-pub struct RealGitOps;
-
-#[async_trait::async_trait]
-impl GitOps for RealGitOps {
-    async fn create_worktree(&self, mission_id: &str, base_path: &Path) -> Result<PathBuf, WorkerError> {
-        let branch = format!("{}/mission-{}", base_path.display(), mission_id);
-        let path = base_path.join(mission_id);
-
-        // Ensure parent directory exists
-        if let Some(parent) = path.parent() {
-            tokio::fs::create_dir_all(parent).await
-                .map_err(|e| WorkerError::WorktreeCreationFailed(e.to_string()))?;
-        }
-
-        let output = tokio::process::Command::new("git")
-            .args(["worktree", "add", path.to_str().unwrap_or_default(), "-b", &branch])
-            .output()
-            .await
-            .map_err(|e| WorkerError::WorktreeCreationFailed(e.to_string()))?;
-
-        if !output.status.success() {
-            return Err(WorkerError::WorktreeCreationFailed(
-                String::from_utf8_lossy(&output.stderr).to_string(),
-            ));
-        }
-
-        Ok(path)
-    }
-
-    async fn remove_worktree(&self, path: &Path) -> Result<(), WorkerError> {
-        let output = tokio::process::Command::new("git")
-            .args(["worktree", "remove", "--force", path.to_str().unwrap_or_default()])
-            .output()
-            .await
-            .map_err(|e| WorkerError::GitOperationFailed(e.to_string()))?;
-
-        if !output.status.success() {
-            return Err(WorkerError::GitOperationFailed(
-                String::from_utf8_lossy(&output.stderr).to_string(),
-            ));
-        }
-
-        Ok(())
-    }
-
-    async fn reset_mission_state(&self, worktree_path: &Path) -> Result<(), WorkerError> {
-        let mission_file = worktree_path.join(".mission/mission.md");
-
-        if mission_file.exists() {
-            tokio::fs::write(&mission_file, "")
-                .await
-                .map_err(|e| WorkerError::GitOperationFailed(e.to_string()))?;
-        }
-
-        Ok(())
-    }
-}
-
 /// The Worker actor that executes missions in isolated worktrees
 pub struct Worker {
     id: MissionId,
@@ -262,13 +207,13 @@ impl Worker {
     }
 
     /// Log a message to the supervisor
-    async fn log(&self, message: String) {
+    pub async fn log(&self, message: String) {
         let _ = self.event_tx.send(WorkerEvent::Log(self.id.clone(), message.clone()));
         let _ = self.log_tx.send(message).await;
     }
 
     /// Update mission status and notify supervisor
-    async fn set_status(&mut self, new_status: MissionStatus) {
+    pub async fn set_status(&mut self, new_status: MissionStatus) {
         self.status = new_status.clone();
         let _ = self.event_tx.send(WorkerEvent::StatusChanged(self.id.clone(), new_status));
     }
