@@ -18,6 +18,18 @@ build:
 build-release:
     cargo build --release
 
+# Run all checks (test, lint, format)
+check:
+    cargo test lint fmt-check
+
+# Install the CLI tool
+install:
+    cargo install --path .
+
+# Run the CLI tool
+run *args:
+    cargo run --bin hive -- {{args}}
+
 # Clean build artifacts
 clean:
     cargo clean
